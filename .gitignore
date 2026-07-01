@@ -1,0 +1,7 @@
+data/
+*.local.json
+*.log
+.DS_Store
+__pycache__/
+.env
+.env.*

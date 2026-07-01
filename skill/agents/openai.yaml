@@ -1,0 +1,6 @@
+interface:
+  display_name: "OPC Daily Review"
+  short_description: "AI daily reviews and weekly OPC reports."
+  default_prompt: "Use $opc-daily-review to turn my notes into a warm daily review, next action, and weekly summary."
+policy:
+  allow_implicit_invocation: true

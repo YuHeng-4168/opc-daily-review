@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "records": [
+    {
+      "date": "2026-06-29",
+      "content": "整理了OPC复盘工具的产品定位，确认先做Skill而不是小程序。",
+      "mood": "兴奋",
+      "energy": 8,
+      "blocker": "功能想法太多，容易发散。",
+      "opportunity": "可以开源成AI+OPC课程案例。",
+      "income": 0,
+      "expense": 0,
+      "target": "把OPC复盘工具产品化并开源",
+      "tomorrow": "砍掉非MVP功能，只保留复盘和周报。",
+      "tags": ["产品化", "系统搭建"]
+    },
+    {
+      "date": "2026-06-30",
+      "content": "完成了低成本上线沙盘，决定加入自动提醒和本地记录脚本。",
+      "mood": "平静",
+      "energy": 7,
+      "blocker": "开源包结构需要兼顾Skill规范和普通用户阅读。",
+      "opportunity": "本地优先和隐私保护可以成为卖点。",
+      "income": 0,
+      "expense": 0,
+      "target": "把OPC复盘工具产品化并开源",
+      "tomorrow": "写出SKILL.md和可运行脚本。",
+      "tags": ["内容资产", "复盘整理"]
+    }
+  ]
+}
