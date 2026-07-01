@@ -51,6 +51,9 @@ OPC Daily Review 不是普通日记工具，也不是只会夸人的 AI 总结�
 - 收入/支出/净现金流统计
 - 收入类型、支出类型、项目类型统计
 - 项目表现和项目评估提示
+- 项目工期、周期计划、已完成/待完成工作追踪
+- 缺失资源和启动条件梳理
+- 飞书多维表格项目管理字段映射
 - 能量走势轻量可视化
 - 标签分布统计
 - 重复卡点识别
@@ -114,6 +117,15 @@ python3 skill/scripts/opc_review.py add --data data/opc-review.json \
   --energy 7 \
   --project "AI课程交付" \
   --project-type "课程培训" \
+  --project-status "进行中" \
+  --project-start "2026-07-01" \
+  --project-due "2026-07-14" \
+  --cycle-plan "14天完成课程交付MVP" \
+  --completed-work "完成课程脚本初稿" \
+  --pending-work "录制示范视频，整理交付清单" \
+  --ready-to-start "整理交付清单" \
+  --missing-resources "客户案例授权" \
+  --start-conditions "确认课程大纲和案例边界" \
   --blocker "时间被会议切碎" \
   --income 1200 \
   --income-type "课程收入" \
@@ -140,6 +152,12 @@ python3 skill/scripts/opc_review.py weekly --data data/opc-review.json
 
 ```bash
 python3 skill/scripts/opc_review.py finance --data data/opc-review.json --days 30
+```
+
+生成项目管理视图：
+
+```bash
+python3 skill/scripts/opc_review.py projects --data data/opc-review.json --days 30
 ```
 
 示例输出：
@@ -239,6 +257,8 @@ python3 skill/scripts/opc_review.py finance --data data/opc-review.json --days 3
 - [x] 周报草稿
 - [x] 收入/支出/项目类型统计
 - [x] 项目评估提示词
+- [x] 项目工期、周期计划、资源缺口和启动条件追踪
+- [x] 飞书多维表格项目管理字段映射
 - [x] 能量走势和标签分布
 - [x] 自动提醒方案
 - [x] 知识库/飞书/多维表格/腾讯文档上下文连接规范

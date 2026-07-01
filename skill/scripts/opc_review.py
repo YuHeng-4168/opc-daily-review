@@ -27,6 +27,15 @@ class Record:
     energy: int = 6
     project: str = ""
     project_type: str = ""
+    project_status: str = ""
+    project_start: str = ""
+    project_due: str = ""
+    cycle_plan: str = ""
+    completed_work: str = ""
+    pending_work: str = ""
+    ready_to_start: str = ""
+    missing_resources: str = ""
+    start_conditions: str = ""
     blocker: str = ""
     opportunity: str = ""
     income: float = 0
@@ -114,6 +123,15 @@ def format_record(item: dict[str, Any]) -> str:
     for key, label in [
         ("project", "项目"),
         ("project_type", "项目类型"),
+        ("project_status", "项目状态"),
+        ("project_start", "开始日期"),
+        ("project_due", "截止日期"),
+        ("cycle_plan", "周期计划"),
+        ("completed_work", "已完成"),
+        ("pending_work", "待完成"),
+        ("ready_to_start", "准备启动"),
+        ("missing_resources", "缺失资源"),
+        ("start_conditions", "启动条件"),
         ("blocker", "卡点"),
         ("opportunity", "机会"),
         ("income", "收入"),
@@ -192,7 +210,25 @@ def project_summary(records: list[dict[str, Any]]) -> dict[str, dict[str, Any]]:
         name = str(item.get("project", "")).strip() or "未归类项目"
         entry = projects.setdefault(
             name,
-            {"income": 0.0, "expense": 0.0, "count": 0, "types": {}, "tags": {}, "energy": []},
+            {
+                "income": 0.0,
+                "expense": 0.0,
+                "count": 0,
+                "types": {},
+                "tags": {},
+                "energy": [],
+                "statuses": {},
+                "start": "",
+                "due": "",
+                "cycle_plan": "",
+                "completed": [],
+                "pending": [],
+                "ready": [],
+                "missing": [],
+                "conditions": [],
+                "blockers": [],
+                "latest_date": "",
+            },
         )
         entry["income"] += float(item.get("income", 0) or 0)
         entry["expense"] += float(item.get("expense", 0) or 0)
@@ -200,12 +236,104 @@ def project_summary(records: list[dict[str, Any]]) -> dict[str, dict[str, Any]]:
         ptype = str(item.get("project_type", "")).strip()
         if ptype:
             entry["types"][ptype] = entry["types"].get(ptype, 0) + 1
+        status = str(item.get("project_status", "")).strip()
+        if status:
+            entry["statuses"][status] = entry["statuses"].get(status, 0) + 1
+        for source_key, target_key in [
+            ("completed_work", "completed"),
+            ("pending_work", "pending"),
+            ("ready_to_start", "ready"),
+            ("missing_resources", "missing"),
+            ("start_conditions", "conditions"),
+            ("blocker", "blockers"),
+        ]:
+            value = str(item.get(source_key, "")).strip()
+            if value:
+                entry[target_key].append(value)
+        for source_key, target_key in [
+            ("project_start", "start"),
+            ("project_due", "due"),
+            ("cycle_plan", "cycle_plan"),
+        ]:
+            value = str(item.get(source_key, "")).strip()
+            if value:
+                entry[target_key] = value
+        record_date = str(item.get("date", "")).strip()
+        if record_date > entry["latest_date"]:
+            entry["latest_date"] = record_date
         for tag in item.get("tags") or []:
             entry["tags"][tag] = entry["tags"].get(tag, 0) + 1
         energy = item.get("energy")
         if str(energy).isdigit():
             entry["energy"].append(int(energy))
     return projects
+
+
+def days_until(value: str) -> str:
+    if not value:
+        return "未设置"
+    try:
+        diff = (parse_day(value) - date.today()).days
+    except Exception:
+        return "日期格式需为YYYY-MM-DD"
+    if diff > 0:
+        return f"剩余 {diff} 天"
+    if diff == 0:
+        return "今天到期"
+    return f"已逾期 {-diff} 天"
+
+
+def latest_items(values: list[str], limit: int = 3) -> str:
+    deduped: list[str] = []
+    for value in reversed(values):
+        if value and value not in deduped:
+            deduped.append(value)
+        if len(deduped) >= limit:
+            break
+    return "；".join(reversed(deduped)) if deduped else "未记录"
+
+
+def project_management_report(data: dict[str, Any], days: int = 30) -> str:
+    selected = recent_records(data, days)
+    if not selected:
+        return f"最近 {days} 天还没有项目记录。"
+    projects = project_summary(selected)
+    ranked = sorted(projects.items(), key=lambda pair: pair[1]["latest_date"], reverse=True)
+    lines = [
+        f"# OPC 项目管理视图（最近 {days} 天）",
+        "",
+        f"- 项目数: {len(projects)}",
+        f"- 记录条数: {len(selected)}",
+    ]
+    lines.extend(["", "## 项目看板", ""])
+    for name, item in ranked:
+        net = item["income"] - item["expense"]
+        avg_energy = mean(item["energy"]) if item["energy"] else 0
+        status = max(item["statuses"].items(), key=lambda pair: pair[1])[0] if item["statuses"] else "未标注"
+        ptypes = ", ".join(sorted(item["types"].keys())) or "未标注类型"
+        lines.extend([
+            f"### {name}",
+            "",
+            f"- 状态: {status}",
+            f"- 类型: {ptypes}",
+            f"- 工期: {item['start'] or '未设置'} -> {item['due'] or '未设置'} ({days_until(item['due'])})",
+            f"- 周期计划: {item['cycle_plan'] or '未记录'}",
+            f"- 收入/支出/净额: {money(item['income'])} / {money(item['expense'])} / {money(net)}",
+            f"- 记录次数/平均能量: {item['count']} / {avg_energy:.1f}",
+            f"- 已完成: {latest_items(item['completed'])}",
+            f"- 待完成: {latest_items(item['pending'])}",
+            f"- 准备启动: {latest_items(item['ready'])}",
+            f"- 缺失资源: {latest_items(item['missing'])}",
+            f"- 启动条件: {latest_items(item['conditions'])}",
+            f"- 主要卡点: {latest_items(item['blockers'])}",
+            "",
+        ])
+    lines.extend([
+        "## 项目推进提示词",
+        "",
+        "请基于以上项目管理视图，判断每个项目当前阶段是否清晰、工期是否健康、还缺什么资源/条件才能启动或推进，并给出每个项目下一步动作。建议要区分：立即推进、等待资源、需要澄清需求、降低优先级、暂停。",
+    ])
+    return "\n".join(lines)
 
 
 def finance_report(data: dict[str, Any], days: int = 30) -> str:
@@ -342,6 +470,15 @@ def cmd_add(args: argparse.Namespace) -> None:
         energy=args.energy,
         project=args.project,
         project_type=args.project_type,
+        project_status=args.project_status,
+        project_start=args.project_start,
+        project_due=args.project_due,
+        cycle_plan=args.cycle_plan,
+        completed_work=args.completed_work,
+        pending_work=args.pending_work,
+        ready_to_start=args.ready_to_start,
+        missing_resources=args.missing_resources,
+        start_conditions=args.start_conditions,
         blocker=args.blocker,
         opportunity=args.opportunity,
         income=args.income,
@@ -369,6 +506,10 @@ def cmd_finance(args: argparse.Namespace) -> None:
     print(finance_report(load_data(Path(args.data)), args.days))
 
 
+def cmd_projects(args: argparse.Namespace) -> None:
+    print(project_management_report(load_data(Path(args.data)), args.days))
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description="OPC daily review helper")
     sub = parser.add_subparsers(required=True)
@@ -386,6 +527,15 @@ def build_parser() -> argparse.ArgumentParser:
     add.add_argument("--energy", type=int, default=6)
     add.add_argument("--project", default="")
     add.add_argument("--project-type", default="")
+    add.add_argument("--project-status", default="")
+    add.add_argument("--project-start", default="")
+    add.add_argument("--project-due", default="")
+    add.add_argument("--cycle-plan", default="")
+    add.add_argument("--completed-work", default="")
+    add.add_argument("--pending-work", default="")
+    add.add_argument("--ready-to-start", default="")
+    add.add_argument("--missing-resources", default="")
+    add.add_argument("--start-conditions", default="")
     add.add_argument("--blocker", default="")
     add.add_argument("--opportunity", default="")
     add.add_argument("--income", type=float, default=0)
@@ -409,6 +559,11 @@ def build_parser() -> argparse.ArgumentParser:
     finance.add_argument("--data", required=True)
     finance.add_argument("--days", type=int, default=30)
     finance.set_defaults(func=cmd_finance)
+
+    projects = sub.add_parser("projects", help="print project schedule, work, resource, and readiness view")
+    projects.add_argument("--data", required=True)
+    projects.add_argument("--days", type=int, default=30)
+    projects.set_defaults(func=cmd_projects)
 
     return parser
 

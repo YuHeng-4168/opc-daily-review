@@ -76,12 +76,40 @@ Extract:
 Use for structured evidence. Good fields:
 
 - project/status/owner/deadline
+- project_type/project_start/project_due/cycle_plan
+- completed_work/pending_work/ready_to_start
+- missing_resources/start_conditions
 - customer/stage/next action
 - content title/platform/publish status
 - revenue/cost/result
 - energy/mood/day records
 
 Compare table facts with diary records. If the user says progress is good but the table shows many stale rows, point that out gently.
+
+Recommended Base table schema for OPC project management:
+
+| Field | Type | Notes |
+|---|---|---|
+| `项目` | Text | Project or client name |
+| `项目类型` | Single select | 课程培训, 咨询服务, 内容/IP, AI工具/自动化, 电商/跨境, 交付项目, 社群/陪跑, 内部建设 |
+| `状态` | Single select | 想法, 准备中, 进行中, 阻塞, 暂停, 完成 |
+| `开始日期` | Date | Planned or actual start |
+| `截止日期` | Date | Due date |
+| `周期计划` | Text | Sprint, milestone, validation cycle |
+| `已完成工作` | Long text | Latest completed work |
+| `待完成工作` | Long text | Remaining work |
+| `准备启动工作` | Long text | Tasks that can start now |
+| `缺失资源` | Long text | Missing people, data, budget, access, material, decision |
+| `启动条件` | Long text | Required conditions before starting |
+| `收入` | Number | Optional |
+| `支出` | Number | Optional |
+| `收入类型` | Single select | 课程收入, 咨询费, 项目服务费, 产品销售, 佣金/分成, 其他收入 |
+| `支出类型` | Single select | 工具订阅, 广告投放, 外包协作, 差旅交通, 学习资料, 物料设备, 其他支出 |
+| `能量` | Number | 1-10 |
+| `卡点` | Long text | Current blocker |
+| `下一步` | Long text | Next action |
+
+When syncing with Base, prefer field-level summaries and aggregates over raw table dumps.
 
 ### Tencent Docs
 

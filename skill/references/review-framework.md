@@ -14,6 +14,15 @@ Use these fields. Keep all optional fields optional.
 | `energy` | 1-10 |
 | `project` | Project or client name |
 | `project_type` | Project type, such as training, consulting, content, product, ecommerce, delivery |
+| `project_status` | Project state, such as idea, preparing, active, blocked, paused, done |
+| `project_start` | Planned start date, `YYYY-MM-DD` |
+| `project_due` | Planned due date, `YYYY-MM-DD` |
+| `cycle_plan` | Cycle plan, milestone rhythm, or sprint description |
+| `completed_work` | What has been completed for this project |
+| `pending_work` | Work still pending |
+| `ready_to_start` | Work ready to start next |
+| `missing_resources` | Missing resources, people, data, money, access, materials, or decisions |
+| `start_conditions` | Conditions required before a project or task can start |
 | `income` | Optional income |
 | `income_type` | Income category, such as course, service, consulting, product, affiliate, other |
 | `expense` | Optional expense |
@@ -152,6 +161,38 @@ Project advice should name one of:
 - `暂停`: unclear value or too much friction.
 - `停止`: repeated low return and no strategic fit.
 
+## Project Management
+
+For OPC entrepreneurs, the assistant should help projects move forward, not just describe them.
+
+Track:
+
+- project status: `想法`, `准备中`, `进行中`, `阻塞`, `暂停`, `完成`
+- planned start and due dates
+- cycle plan: 7-day validation, 14-day MVP, monthly delivery, weekly sprint, etc.
+- completed work
+- pending work
+- ready-to-start work
+- missing resources
+- start conditions
+
+Good project advice answers:
+
+1. Is the next step clear enough to execute?
+2. Is the project blocked by missing resources or unclear decisions?
+3. Is the due date healthy, urgent, or overdue?
+4. Which pending work should be done first?
+5. What condition must be met before starting?
+6. Should the project be pushed, paused, or reduced?
+
+Useful output labels:
+
+- `立即推进`: next action is clear and resources are ready.
+- `等待资源`: blocked by missing materials, people, access, budget, or data.
+- `澄清需求`: goal, scope, customer requirement, or acceptance criteria is unclear.
+- `降低优先级`: not urgent or not tied closely to target.
+- `暂停`: risk/cost exceeds current evidence.
+
 ## Weekly Report
 
 Use the last 7 days or calendar week if the user specifies.
@@ -161,11 +202,12 @@ Format:
 1. 本周完成：3-5 bullet points.
 2. 能量与情绪：average energy, high/low moments, likely causes.
 3. 数据支撑：record days, streak, average energy, tag distribution, income/expense, repeated blockers.
-4. 经营进展：customers, income, expense, net cash flow, project types, product, content, delivery, assets.
-5. 一个明显进步：make it concrete.
-6. 一个风险提醒：avoid harsh criticism.
-7. 下周三件事：only 3, ordered by leverage.
-8. 可复制发布版：optional concise social post.
+4. 项目推进：project status, due dates, completed/pending/ready work, missing resources, start conditions.
+5. 经营进展：customers, income, expense, net cash flow, project types, product, content, delivery, assets.
+6. 一个明显进步：make it concrete.
+7. 一个风险提醒：avoid harsh criticism.
+8. 下周三件事：only 3, ordered by leverage.
+9. 可复制发布版：optional concise social post.
 
 ## Lightweight Visuals
 
