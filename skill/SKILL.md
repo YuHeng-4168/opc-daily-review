@@ -1,6 +1,6 @@
 ---
 name: opc-daily-review
-description: Local-first AI review and planning assistant for one-person companies, entrepreneurs, freelancers, and AI/OPC learners. Use when the user wants to turn daily notes, work logs, project progress, mood/energy records, goals, blockers, or business operations into evidence-based reflections, anti-flattery feedback, next actions, weekly reports, streak tracking, lightweight data visuals, reminder plans, or an open-source Codex Skill.
+description: Local-first AI review and planning assistant for one-person companies, entrepreneurs, freelancers, and AI/OPC learners. Use when the user wants to turn daily notes, work logs, project progress, mood/energy records, goals, blockers, knowledge-base context, Feishu/Lark docs or Base tables, Tencent Docs, or business operations into evidence-based reflections, anti-flattery feedback, next actions, weekly reports, streak tracking, lightweight data visuals, reminder plans, or an open-source Codex Skill.
 ---
 
 # OPC Daily Review
@@ -14,11 +14,14 @@ Use this skill to help a user run a low-cost, local-first OPC daily review syste
 3. Produce a warm but useful "AI echo": emotional acknowledgement, evidence-based insight, and one next action.
 4. Update streak, trends, tag distribution, and history using `scripts/opc_review.py` when a local JSON log is useful.
 5. Generate weekly summaries with data support and lightweight visual cues.
-6. Recommend reminders that protect privacy and do not expose journal content in notifications.
+6. When the user authorizes external context, read only the minimum needed from knowledge bases, Feishu/Lark documents, Base tables, Tencent Docs, or other connected sources.
+7. Recommend reminders that protect privacy and do not expose journal content in notifications.
 
 ## When Data Is Available
 
 If the user provides a folder or file, inspect it first. Prefer JSON, Markdown, CSV, or existing daily-log files. Do not overwrite original records unless explicitly asked.
+
+If the user provides a knowledge-base query, Feishu/Lark link, Base table, Tencent Docs link, or other connected source, read `references/context-connectors.md` before retrieving context. Keep source scope small and label whether advice is based on diary records, external documents, tables, or inference.
 
 For local storage, use:
 
@@ -46,6 +49,7 @@ Write like a practical coach, not a cold dashboard and not a flattering mirror.
 Read only the reference needed for the task:
 
 - `references/review-framework.md`: daily review fields, AI echo structure, weekly report format, OPC scoring.
+- `references/context-connectors.md`: optional knowledge-base, Feishu/Lark, Base, Tencent Docs, and source-evidence workflow.
 - `references/automation-reminders.md`: reminder designs for Codex automations, local cron/launchd, and GitHub Actions.
 - `references/open-source-release.md`: repo packaging, privacy notes, license choices, and release checklist.
 
