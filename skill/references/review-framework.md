@@ -12,8 +12,12 @@ Use these fields. Keep all optional fields optional.
 | `opportunity` | New lead, idea, customer, lesson, or possibility |
 | `mood` | 开心, 平静, 焦虑, 疲惫, 低落, 兴奋, or custom |
 | `energy` | 1-10 |
+| `project` | Project or client name |
+| `project_type` | Project type, such as training, consulting, content, product, ecommerce, delivery |
 | `income` | Optional income |
+| `income_type` | Income category, such as course, service, consulting, product, affiliate, other |
 | `expense` | Optional expense |
+| `expense_type` | Expense category, such as tools, ads, outsourcing, travel, learning, materials |
 | `target` | Current goal this record should move toward |
 | `tomorrow` | One action for tomorrow |
 | `tags` | Optional project or business tags |
@@ -85,6 +89,68 @@ Apply 1-3 tags when helpful:
 - `系统搭建`
 - `关系维护`
 - `复盘整理`
+- `项目评估`
+
+## OPC Business Ledger
+
+For entrepreneurs, keep lightweight finance and project fields. Do not turn the review into complex accounting.
+
+Track:
+
+- income and `income_type`
+- expense and `expense_type`
+- project and `project_type`
+- energy and blockers by project
+- net cash flow by week/month
+
+Common project types:
+
+- `课程培训`
+- `咨询服务`
+- `内容/IP`
+- `AI工具/自动化`
+- `电商/跨境`
+- `交付项目`
+- `社群/陪跑`
+- `内部建设`
+
+Common income types:
+
+- `课程收入`
+- `咨询费`
+- `项目服务费`
+- `产品销售`
+- `佣金/分成`
+- `其他收入`
+
+Common expense types:
+
+- `工具订阅`
+- `广告投放`
+- `外包协作`
+- `差旅交通`
+- `学习资料`
+- `物料设备`
+- `其他支出`
+
+## Project Evaluation
+
+Evaluate projects by more than income:
+
+1. Revenue: direct income and expected future income.
+2. Cost: cash expense and time/energy cost.
+3. Leverage: reusable assets, content, process, relationship, or productization.
+4. Strategic fit: whether it moves the current target forward.
+5. Friction: repeated blockers, delays, unclear demand, emotional drain.
+6. Next validation: one action that proves whether to continue, pause, or stop.
+
+Project advice should name one of:
+
+- `加码`: profitable or strategically valuable with manageable cost.
+- `维持`: useful but not worth expanding yet.
+- `降级`: keep only a smaller version or reduce time.
+- `暂停`: unclear value or too much friction.
+- `停止`: repeated low return and no strategic fit.
 
 ## Weekly Report
 
@@ -95,7 +161,7 @@ Format:
 1. 本周完成：3-5 bullet points.
 2. 能量与情绪：average energy, high/low moments, likely causes.
 3. 数据支撑：record days, streak, average energy, tag distribution, income/expense, repeated blockers.
-4. 经营进展：customers, income, product, content, delivery, assets.
+4. 经营进展：customers, income, expense, net cash flow, project types, product, content, delivery, assets.
 5. 一个明显进步：make it concrete.
 6. 一个风险提醒：avoid harsh criticism.
 7. 下周三件事：only 3, ordered by leverage.

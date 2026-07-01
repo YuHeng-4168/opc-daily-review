@@ -25,10 +25,14 @@ class Record:
     content: str
     mood: str = "平静"
     energy: int = 6
+    project: str = ""
+    project_type: str = ""
     blocker: str = ""
     opportunity: str = ""
     income: float = 0
+    income_type: str = ""
     expense: float = 0
+    expense_type: str = ""
     target: str = ""
     tomorrow: str = ""
     tags: list[str] | None = None
@@ -108,10 +112,14 @@ def format_record(item: dict[str, Any]) -> str:
         f"能量: {item.get('energy', '')}/10",
     ]
     for key, label in [
+        ("project", "项目"),
+        ("project_type", "项目类型"),
         ("blocker", "卡点"),
         ("opportunity", "机会"),
         ("income", "收入"),
+        ("income_type", "收入类型"),
         ("expense", "支出"),
+        ("expense_type", "支出类型"),
         ("target", "目标"),
         ("tomorrow", "明日一件事"),
     ]:
@@ -168,6 +176,98 @@ def trend_label(values: list[int]) -> str:
     return "平稳"
 
 
+def add_amount(bucket: dict[str, float], key: str, amount: float) -> None:
+    if not key or not amount:
+        return
+    bucket[key] = bucket.get(key, 0.0) + amount
+
+
+def money(value: float) -> str:
+    return f"{value:.2f}"
+
+
+def project_summary(records: list[dict[str, Any]]) -> dict[str, dict[str, Any]]:
+    projects: dict[str, dict[str, Any]] = {}
+    for item in records:
+        name = str(item.get("project", "")).strip() or "未归类项目"
+        entry = projects.setdefault(
+            name,
+            {"income": 0.0, "expense": 0.0, "count": 0, "types": {}, "tags": {}, "energy": []},
+        )
+        entry["income"] += float(item.get("income", 0) or 0)
+        entry["expense"] += float(item.get("expense", 0) or 0)
+        entry["count"] += 1
+        ptype = str(item.get("project_type", "")).strip()
+        if ptype:
+            entry["types"][ptype] = entry["types"].get(ptype, 0) + 1
+        for tag in item.get("tags") or []:
+            entry["tags"][tag] = entry["tags"].get(tag, 0) + 1
+        energy = item.get("energy")
+        if str(energy).isdigit():
+            entry["energy"].append(int(energy))
+    return projects
+
+
+def finance_report(data: dict[str, Any], days: int = 30) -> str:
+    selected = recent_records(data, days)
+    if not selected:
+        return f"最近 {days} 天还没有记录。"
+    total_income = sum(float(item.get("income", 0) or 0) for item in selected)
+    total_expense = sum(float(item.get("expense", 0) or 0) for item in selected)
+    income_types: dict[str, float] = {}
+    expense_types: dict[str, float] = {}
+    project_types: dict[str, int] = {}
+    for item in selected:
+        add_amount(income_types, str(item.get("income_type", "")).strip() or "未分类收入", float(item.get("income", 0) or 0))
+        add_amount(expense_types, str(item.get("expense_type", "")).strip() or "未分类支出", float(item.get("expense", 0) or 0))
+        ptype = str(item.get("project_type", "")).strip()
+        if ptype:
+            project_types[ptype] = project_types.get(ptype, 0) + 1
+
+    projects = project_summary(selected)
+    ranked_projects = sorted(
+        projects.items(),
+        key=lambda pair: (pair[1]["income"] - pair[1]["expense"], pair[1]["income"]),
+        reverse=True,
+    )
+    lines = [
+        f"# OPC 经营统计（最近 {days} 天）",
+        "",
+        f"- 总收入: {money(total_income)}",
+        f"- 总支出: {money(total_expense)}",
+        f"- 净现金流: {money(total_income - total_expense)}",
+        f"- 记录条数: {len(selected)}",
+    ]
+    if income_types:
+        lines.extend(["", "## 收入类型", ""])
+        for name, amount in sorted(income_types.items(), key=lambda pair: -pair[1]):
+            lines.append(f"- {name}: {money(amount)}")
+    if expense_types:
+        lines.extend(["", "## 支出类型", ""])
+        for name, amount in sorted(expense_types.items(), key=lambda pair: -pair[1]):
+            lines.append(f"- {name}: {money(amount)}")
+    if project_types:
+        lines.extend(["", "## 项目类型分布", ""])
+        for name, count in sorted(project_types.items(), key=lambda pair: (-pair[1], pair[0])):
+            lines.append(f"- {name} {'█' * count} {count}")
+    lines.extend(["", "## 项目表现", ""])
+    for name, item in ranked_projects:
+        profit = item["income"] - item["expense"]
+        avg_energy = mean(item["energy"]) if item["energy"] else 0
+        ptypes = ", ".join(sorted(item["types"].keys())) or "未标注类型"
+        lines.append(
+            f"- {name}: 收入 {money(item['income'])}, 支出 {money(item['expense'])}, "
+            f"净额 {money(profit)}, 记录 {item['count']} 次, 平均能量 {avg_energy:.1f}, 类型 {ptypes}"
+        )
+    lines.extend([
+        "",
+        "## 项目评估提示词",
+        "",
+        "请基于以上经营统计，评估哪些项目值得继续加码、哪些项目需要降级或停止。评估维度：收入、支出、净现金流、能量消耗、项目类型、重复卡点、是否接近当前目标。不要只看收入，要指出低回报消耗和下一步验证动作。",
+    ])
+    return "\n".join(lines)
+
+
 def weekly_report(data: dict[str, Any]) -> str:
     selected = recent_records(data, 7)
     if not selected:
@@ -175,6 +275,7 @@ def weekly_report(data: dict[str, Any]) -> str:
     energies = [int(item.get("energy", 0)) for item in selected if str(item.get("energy", "")).isdigit()]
     income = sum(float(item.get("income", 0) or 0) for item in selected)
     expense = sum(float(item.get("expense", 0) or 0) for item in selected)
+    projects = project_summary(selected)
     tags: dict[str, int] = {}
     for item in selected:
         for tag in item.get("tags") or []:
@@ -196,7 +297,10 @@ def weekly_report(data: dict[str, Any]) -> str:
         lines.append(f"- 平均能量: {mean(energies):.1f}/10")
         lines.append(f"- 能量走势: {''.join(energy_bar(value) for value in energies)} ({trend_label(energies)})")
     if income or expense:
-        lines.append(f"- 收入/支出: {income:.2f} / {expense:.2f}")
+        lines.append(f"- 收入/支出/净额: {income:.2f} / {expense:.2f} / {income - expense:.2f}")
+    if projects:
+        profitable = sorted(projects.items(), key=lambda pair: pair[1]["income"] - pair[1]["expense"], reverse=True)[:3]
+        lines.append("- 项目净额Top: " + ", ".join(f"{name}({money(item['income'] - item['expense'])})" for name, item in profitable))
     if top_tags:
         lines.append("- 高频标签: " + ", ".join(f"{name}({count})" for name, count in top_tags))
         lines.extend(["", "## 标签分布", ""])
@@ -236,10 +340,14 @@ def cmd_add(args: argparse.Namespace) -> None:
         content=args.content,
         mood=args.mood,
         energy=args.energy,
+        project=args.project,
+        project_type=args.project_type,
         blocker=args.blocker,
         opportunity=args.opportunity,
         income=args.income,
+        income_type=args.income_type,
         expense=args.expense,
+        expense_type=args.expense_type,
         target=args.target,
         tomorrow=args.tomorrow,
         tags=parse_tags(args.tags),
@@ -257,6 +365,10 @@ def cmd_weekly(args: argparse.Namespace) -> None:
     print(weekly_report(load_data(Path(args.data))))
 
 
+def cmd_finance(args: argparse.Namespace) -> None:
+    print(finance_report(load_data(Path(args.data)), args.days))
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description="OPC daily review helper")
     sub = parser.add_subparsers(required=True)
@@ -272,10 +384,14 @@ def build_parser() -> argparse.ArgumentParser:
     add.add_argument("--content", required=True)
     add.add_argument("--mood", default="平静")
     add.add_argument("--energy", type=int, default=6)
+    add.add_argument("--project", default="")
+    add.add_argument("--project-type", default="")
     add.add_argument("--blocker", default="")
     add.add_argument("--opportunity", default="")
     add.add_argument("--income", type=float, default=0)
+    add.add_argument("--income-type", default="")
     add.add_argument("--expense", type=float, default=0)
+    add.add_argument("--expense-type", default="")
     add.add_argument("--target", default="")
     add.add_argument("--tomorrow", default="")
     add.add_argument("--tags", default="")
@@ -288,6 +404,11 @@ def build_parser() -> argparse.ArgumentParser:
     weekly = sub.add_parser("weekly", help="print a weekly report draft")
     weekly.add_argument("--data", required=True)
     weekly.set_defaults(func=cmd_weekly)
+
+    finance = sub.add_parser("finance", help="print income, expense, project, and evaluation stats")
+    finance.add_argument("--data", required=True)
+    finance.add_argument("--days", type=int, default=30)
+    finance.set_defaults(func=cmd_finance)
 
     return parser
 

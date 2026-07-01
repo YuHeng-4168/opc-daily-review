@@ -48,6 +48,9 @@ OPC Daily Review 不是普通日记工具，也不是只会夸人的 AI 总结�
 - 每日复盘提示词生成
 - 连续记录天数统计
 - 周报草稿生成
+- 收入/支出/净现金流统计
+- 收入类型、支出类型、项目类型统计
+- 项目表现和项目评估提示
 - 能量走势轻量可视化
 - 标签分布统计
 - 重复卡点识别
@@ -109,7 +112,13 @@ python3 skill/scripts/opc_review.py add --data data/opc-review.json \
   --content "完成了课程脚本和客户沟通" \
   --mood 平静 \
   --energy 7 \
+  --project "AI课程交付" \
+  --project-type "课程培训" \
   --blocker "时间被会议切碎" \
+  --income 1200 \
+  --income-type "课程收入" \
+  --expense 80 \
+  --expense-type "工具订阅" \
   --target "把课程交付流程产品化" \
   --tomorrow "先整理一个交付清单" \
   --tags "交付,内容资产"
@@ -125,6 +134,12 @@ python3 skill/scripts/opc_review.py daily --data data/opc-review.json
 
 ```bash
 python3 skill/scripts/opc_review.py weekly --data data/opc-review.json
+```
+
+生成 OPC 经营统计和项目评估提示：
+
+```bash
+python3 skill/scripts/opc_review.py finance --data data/opc-review.json --days 30
 ```
 
 示例输出：
@@ -222,6 +237,8 @@ python3 skill/scripts/opc_review.py weekly --data data/opc-review.json
 - [x] 本地 JSON 记录
 - [x] 每日复盘提示词
 - [x] 周报草稿
+- [x] 收入/支出/项目类型统计
+- [x] 项目评估提示词
 - [x] 能量走势和标签分布
 - [x] 自动提醒方案
 - [x] 知识库/飞书/多维表格/腾讯文档上下文连接规范
